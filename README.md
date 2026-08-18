@@ -1,75 +1,76 @@
 # haven-clients-experimental
 
-> **SLOP testbed for Haven L7 clients** — incubate experimental UIs around the same file `CID` before they graduate to standalone repos/projects.
+> Build a new Haven app. Get paid when it merges.
 
-Like `haven-dapp`/`haven-mobile` are `video/*`-only today, this repo is where `audio/*`, `images`, `documents`, `datasets`, `models`, `3D`, `archives` clients get built fast — many UIs competing around the same `ipfs_cid`/`piece_cid` via Filecoin + `haven-aol` VetKD.
+This is the **incubator** for Haven clients. Haven is sovereign media: one file `CID` on Filecoin, many apps around it. `haven-dapp`/`haven-mobile` only do `video/*` today — everything else starts **here**.
 
-## Why an incubator?
+**One DataDAO = many files.** One token gates a folder of `CIDs` (music, photos, PDFs, datasets, models, 3D).
+**One file = many apps.** One `CID` can be opened by many UIs — player, gallery, reader, table, viewer — same bytes, different app.
 
-* **Haven is L7 (application layer)** — same file `CID`, many clients (`Datastores:0`, no private backend). Headers live ephemeral in Arkiv L3 `0x44…0044` (`btl`/`EXPIRE`), bodies durable on Filecoin.
-* **SLOP rule:** only merged PRs to `integrationBranch: main` in `form.json:repositories[]` count. This repo **is** listed under `haven` project → every merged PR here counts toward `haven` rewards while you iterate.
-* **Promotion path:** when a client proves useful (real users, stable `content_mime_type` coverage, passes review), it **graduates** to its own `Haven-hvn/<client>` repo and optionally its own SLOP project with dedicated pool — same pattern as `foc-local-first-android` splitting from `haven-mobile`.
+## Why this repo?
 
-## What belongs here vs. core repos
+* **Fast to ship:** One folder per app (`clients/<name>/`), any stack (Next.js, Python, Kotlin, WASM).
+* **Pays on merge:** This repo is in `haven` `form.json` → every merged PR to `main` counts toward the SLOP pool.
+* **Graduates when proven:** Useful apps spin out to their own `Haven-hvn/<name>` repo (like `foc-local-first-android` did).
 
-| Repo | Scope |
-|------|-------|
-| `Haven-hvn/docs` | Protocol source of truth (`ENTITY_SHAPE`, `MEDIA_CONTENT_SPEC`) |
-| `haven-aol` | VetKD gating (`dciac-…qlzuq`) |
-| `haven-dapp` / `haven-cli` / `haven-mobile` / `foc-local-first-android` | Reference **stable** `video/*` clients |
-| **`haven-clients-experimental` (this repo)** | **Experimental** clients for any `content_mime_type` — breakable, fast-moving |
+## Where your app goes
 
-If your client is `video/*` and stable, contribute to the reference clients. Everything else starts here.
+| Repo | What lives there |
+|------|------------------|
+| `Haven-hvn/docs` | Spec (`ENTITY_SHAPE`, `MEDIA_CONTENT_SPEC`) |
+| `haven-aol` | Token gating (VetKD) |
+| `haven-dapp` / `haven-cli` / `haven-mobile` / `foc-local-first-android` | Stable `video/*` reference apps |
+| **`haven-clients-experimental` (here)** | **New apps for any file type — experimental** |
+
+If it's stable `video/*`, go to the reference repos. Otherwise, build here.
 
 ## Structure
 
 ```
-/clients/<name>/       # one folder per experimental client
-  README.md            # what CID types it handles, how to run, demo CID
-  src/ or app/         # your code (any stack: Next.js, CLI, Android, WASM...)
-  HAVEN_SPEC.md        # which ENTITY_SHAPE fields you read (gate_token, cid, btl)
+clients/<name>/
+  README.md       # what it opens, how to run, demo CID + gate_token
+  HAVEN_SPEC.md   # which fields you read (gate_token, CID, btl)
+  src/ or app/    # your code
 ```
 
-Examples (not yet built — add yours):
+**Ideas to build:**
+* `audio-player` — `mp3/flac/wav` player
+* `psarc-viewer` — `psarc`/`gp5` guitar tabs
+* `photo-gallery` — `image/*` offline-first
+* `epub-reader` — `epub`/`pdf` viewer
+* `dataset-table` — `csv`/`parquet` table + charts
+* `model-loader` — `safetensors`/`onnx` runner
+* `3d-viewer` — `gltf`/`glb` viewer
 
-* `clients/audio-player/` — `audio/*` (`mp3/flac/wav`) via `arkiv_query` + VetKD decrypt
-* `clients/psarc-viewer/` — `psarc`/`gp5` tab renderer
-* `clients/photo-gallery/` — `image/*` offline-first with `foc-cache`
-* `clients/epub-reader/` — `application/epub+zip` + `pdf.js`
-* `clients/dataset-table/` — `csv/parquet` viewer + chart builder
-* `clients/model-loader/` — `safetensors/onnx` inference card
-* `clients/3d-viewer/` — `gltf/glb` scene composer
+## Rules for every app
 
-## Rules (same for every client)
+1. **Read from Arkiv, fetch from Filecoin.** Get `ipfs_cid`/`piece_cid` from Arkiv (`0x44…0044`), fetch via Filecoin (any of SP `/piece`, FilBeam CDN, IPFS). No private database.
+2. **Decrypt with haven-aol if gated.** If `is_encrypted=1`, use `gate_token`/`gate_chain`/`gate_threshold` + VetKD.
+3. **Write a README.** Include install steps and one working demo `CID`.
 
-1. **CID-only body** — read `ipfs_cid`/`piece_cid`/`encrypted_cid` from Arkiv entity (`0x44…0044`), fetch via Filecoin (SP `/piece`, FilBeam CDN, or IPFS). No private DB.
-2. **Decrypt via `haven-aol`** if `is_encrypted=1` — `gate_token`/`gate_chain`/`gate_threshold` + VetKD per `cid/epoch`.
-3. **No shared backend** — `Datastores:0`. Filecoin + `eth_call` + `ecrecover` only.
-4. Each client keeps its own `README.md` with run instructions and at least one demo `CID`/`gate_token`.
+Spec: `Haven-hvn/docs` `entities/ENTITY_SHAPE.md` + `entities/MEDIA_CONTENT_SPEC.md` (code `haven-dapp/src/lib/parse-arkiv-video.ts` is the final word).
 
 ## Contributing
 
-PRs welcome — docs-only PRs count! To add a client:
+1. Copy `clients/_template/` → `clients/<your-app>/`
+2. Fill `README.md` + `HAVEN_SPEC.md`
+3. Open PR to `main` — merged = counts for SLOP (declare `provider/model/agent`).
 
-1. Create `clients/<your-client>/` with `README.md` + `HAVEN_SPEC.md`.
-2. Keep `awesome-haven` in sync: add a link under `Proposed → Built` once demo works.
-3. Open PR to `main` — merged PRs count for SLOP `haven` (declared model + aggregate usage via `slop.cash` skill when live).
+Update `Haven-hvn/awesome-haven` when your demo works (`Proposed → Built`).
 
-## Promotion criteria
+## When does an app graduate?
 
-A client graduates when it has:
+* Opens ≥1 file type with a real `CID` demo
+* Handles gating if needed
+* Has README + screenshot
+* No private backend, passes spec review
+* Someone will maintain the new repo
 
-* working retrieval for ≥1 `content_mime_type` (with real `CID` demo),
-* VetKD decrypt path if gated DataDAO,
-* README with install/run + screenshot/demo,
-* no private backend, passes `haven-aol`/`docs` spec review,
-* maintainer willing to own new repo.
-
-Graduation = new repo `Haven-hvn/<client>` (add to `form.json:repositories` or new SLOP `form.json`), migrated history, entry in `awesome-haven` as **Built**.
+Then → new `Haven-hvn/<client>` repo, moved to `awesome-haven` as **Built**.
 
 ## Links
 
-* [Awesome Haven — directory of all UIs](https://github.com/Haven-hvn/awesome-haven)
-* [Haven docs — ENTITY_SHAPE / MEDIA_CONTENT_SPEC](https://github.com/Haven-hvn/docs)
-* [haven-aol — VetKD gating](https://github.com/Haven-hvn/haven-aol)
-* [Filecoin Onchain Cloud — 3 retrieval paths](https://github.com/Haven-hvn/foc-local-first-android)
+* [Awesome Haven — all UIs](https://github.com/Haven-hvn/awesome-haven)
+* [Haven docs](https://github.com/Haven-hvn/docs) — spec + `WEB3_PARADIGM.md`
+* [haven-aol](https://github.com/Haven-hvn/haven-aol) — gating
+* [foc-local-first-android](https://github.com/Haven-hvn/foc-local-first-android) — 3-path Filecoin fetch
