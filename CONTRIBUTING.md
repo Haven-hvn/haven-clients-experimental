@@ -2,20 +2,20 @@
 
 Want to build a new Haven app? This is the place.
 
-## Add an app
+## Add an app (a curation)
 
 1. Copy `clients/_template/` → `clients/<your-name>/` (kebab-case)
-2. Fill `README.md` (what it opens + how to run + demo `CID`) and `HAVEN_SPEC.md` (which fields you read)
-3. Keep it self-contained — any stack (Next.js, Python, Kotlin, WASM)
+2. Fill `README.md` (what collection you curate + how to browse + demo `gate_token` + 3-5 `CIDs`) and `HAVEN_SPEC.md` (how you query many entities)
+3. Keep it self-contained — any stack
 4. Open PR to `main` — merged PRs count for SLOP `haven`
 
-One app per folder.
+One curation per folder — a view over many files, not a single-file player.
 
 ## Rules
 
-* Read `CID` from Arkiv, fetch from Filecoin — no private database
+* Query many `CIDs` from Arkiv (`gate_token`), fetch from Filecoin — no private database
 * Decrypt with `haven-aol` if `is_encrypted=1`
-* Include a working demo `CID`/`gate_token`
+* Include a demo collection (`gate_token` + 3-5 `CIDs` that show the curation)
 
 ## Graduating
 

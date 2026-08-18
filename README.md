@@ -2,10 +2,10 @@
 
 > Build a new Haven app. Get paid when it merges.
 
-This is the **incubator** for Haven clients. Haven is sovereign media: one file `CID` on Filecoin, many apps around it. `haven-dapp`/`haven-mobile` only do `video/*` today — everything else starts **here**.
+This is the **incubator** for Haven clients. Haven is sovereign media: **collections of files** (`CIDs` on Filecoin) gated by one token, many ways to curate them. `haven-dapp`/`haven-mobile` only do `video/*` today — everything else starts **here**.
 
-**One DataDAO = many files.** One token gates a folder of `CIDs` (music, photos, PDFs, datasets, models, 3D).
-**One file = many apps.** One `CID` can be opened by many UIs — player, gallery, reader, table, viewer — same bytes, different app.
+**One DataDAO = many files.** One token gates a collection — music library, photo set, ebook shelf, dataset series, model pack. People don't care about one file; they care about the collection and how you curate it.
+**One collection = many curations.** Same `CIDs`, different views — gallery vs timeline vs library vs table vs map — each app is a curation of many files, not a player for one file.
 
 ## Why this repo?
 
@@ -27,26 +27,26 @@ If it's stable `video/*`, go to the reference repos. Otherwise, build here.
 ## Structure
 
 ```
-clients/<name>/
-  README.md       # what it opens, how to run, demo CID + gate_token
-  HAVEN_SPEC.md   # which fields you read (gate_token, CID, btl)
+clients/<name>/              # one curation of a DataDAO collection
+  README.md       # what collection it curates, how to browse, demo gate_token + 3-5 CIDs
+  HAVEN_SPEC.md   # which fields you read, how you query many entities (gate_token, btl)
   src/ or app/    # your code
 ```
 
-**Ideas to build:**
-* `audio-player` — `mp3/flac/wav` player
-* `psarc-viewer` — `psarc`/`gp5` guitar tabs
-* `photo-gallery` — `image/*` offline-first
-* `epub-reader` — `epub`/`pdf` viewer
-* `dataset-table` — `csv`/`parquet` table + charts
-* `model-loader` — `safetensors`/`onnx` runner
-* `3d-viewer` — `gltf`/`glb` viewer
+**Curations to build (each over many files):**
+* `music-library` — library + playlists over many `audio/*` CIDs
+* `guitar-collection` — tab grid over many `psarc`/`gp5`
+* `photo-gallery` — grid + lightbox over many `image/*`
+* `ebook-shelf` — shelf + search over many `pdf`/`epub`
+* `dataset-catalog` — table + filters over many `csv`/`parquet`
+* `model-registry` — cards over many `safetensors`/`onnx`
+* `3d-collection` — browser over many `gltf`/`glb`
 
 ## Rules for every app
 
-1. **Read from Arkiv, fetch from Filecoin.** Get `ipfs_cid`/`piece_cid` from Arkiv (`0x44…0044`), fetch via Filecoin (any of SP `/piece`, FilBeam CDN, IPFS). No private database.
-2. **Decrypt with haven-aol if gated.** If `is_encrypted=1`, use `gate_token`/`gate_chain`/`gate_threshold` + VetKD.
-3. **Write a README.** Include install steps and one working demo `CID`.
+1. **Read many from Arkiv, fetch from Filecoin.** Query `arkiv_query(eq("gate_token",…))` over many entities, get `ipfs_cid`/`piece_cid` per file, fetch via Filecoin (any of SP `/piece`, FilBeam CDN, IPFS). No private database.
+2. **Decrypt with haven-aol if gated.** If `is_encrypted=1`, use `gate_token`/`gate_chain`/`gate_threshold` + VetKD per file.
+3. **Write a README.** Include install steps and a demo collection — `gate_token` + 3-5 `CIDs` that show curation (library, gallery, timeline, table).
 
 Spec: `Haven-hvn/docs` `entities/ENTITY_SHAPE.md` + `entities/MEDIA_CONTENT_SPEC.md` (code `haven-dapp/src/lib/parse-arkiv-video.ts` is the final word).
 
